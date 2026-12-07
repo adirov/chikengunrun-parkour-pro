@@ -31,7 +31,7 @@ public sealed class GameForm : Form
         KeyPreview = true;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
         app.ExitRequested = Close;
-        app.SetScene(new MenuScene(app));
+        app.SetScene(new IntroScene(app));
         if (app.Config.Fullscreen) ToggleFullscreen();
         _timer.Tick += (_, _) => Tick();
         _timer.Start();
@@ -76,7 +76,7 @@ public sealed class GameForm : Form
     {
         using (var g = Graphics.FromImage(_buffer))
         {
-            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.SmoothingMode = _app.Config.Antialias ? SmoothingMode.AntiAlias : SmoothingMode.HighSpeed;
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             g.InterpolationMode = InterpolationMode.Low;
             _app.Scene.Draw(g);
@@ -154,6 +154,7 @@ public sealed class GameForm : Form
     protected override void OnKeyDown(KeyEventArgs e)
     {
         var input = _app.Input;
+        if (e.Alt) return; // Alt+F4 и другие системные сочетания не трогаем
         switch (e.KeyCode)
         {
             case Keys.F2:

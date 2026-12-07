@@ -59,6 +59,8 @@ public sealed class GestureInput
             current = _history.SelectMany(h => h.Distinct())
                 .GroupBy(g => g).Where(g => g.Key != Gesture.None && g.Count() >= Math.Min(2, _history.Count))
                 .Select(g => g.Key).ToHashSet();
+            // клавиши работают и в режиме камеры: запасной вариант, если жест не распознаётся
+            foreach (var (g, t) in _keyDown) { current.Add(g); if (!_shownSince.ContainsKey(g)) _shownSince[g] = t; }
         }
 
         foreach (var g in _shownSince.Keys.ToList())

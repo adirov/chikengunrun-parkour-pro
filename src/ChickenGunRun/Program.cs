@@ -26,9 +26,13 @@ static class Program
         app.Audio = new AudioManager(app.Config.SirenVolume, app.Config.MusicVolume);
         app.Classifier = new GestureClassifier();
         app.Classifier.Load();
-        app.Camera = new CameraService(app.Config, app.Classifier);
         bool cameraOk = false;
-        try { cameraOk = app.Camera.Start(); } catch { /* нет камеры или OpenCV: играем с клавиатуры */ }
+        try
+        {
+            app.Camera = new CameraService(app.Config, app.Classifier);
+            cameraOk = app.Camera.Start();
+        }
+        catch { /* нет камеры или OpenCV: играем с клавиатуры */ }
         app.Input = new GestureInput(app.Camera) { KeyboardMode = app.Config.StartInKeyboardMode || !cameraOk };
 
         using var form = new GameForm(app);

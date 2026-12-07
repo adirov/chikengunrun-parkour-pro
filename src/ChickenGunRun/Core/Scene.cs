@@ -58,6 +58,7 @@ public sealed class MenuList
     public void MouseMove(Point p) { int i = Hit(p); if (i >= 0) Index = i; }
     public void MouseClick(Point p, App app) { int i = Hit(p); if (i >= 0) { Index = i; Activate(app); } }
 
+    /// <summary>Кнопки не стоят на месте: качаются, а выбранная ещё и трясётся.</summary>
     public void Draw(Graphics g, double time)
     {
         for (int i = 0; i < Items.Count; i++)
@@ -66,13 +67,21 @@ public sealed class MenuList
             bool en = it.Enabled?.Invoke() != false;
             bool sel = i == Index;
             float y = Y + i * Step;
-            if (sel)
-            {
-                float pulse = (float)(Math.Sin(time * 6) * 4);
-                Ui.Panel(g, new RectangleF(X - 250 - pulse, y - Step / 2 + 2, 500 + pulse * 2, Step - 4), Color.FromArgb(200, 255, 200, 0));
-            }
+            var st = g.Save();
+            float wobX = (float)Math.Sin(time * 2.2 + i * 1.3) * 5;
+            float rot = (float)Math.Sin(time * 1.7 + i * 0.9) * 1.6f;
+            if (sel) { wobX += (float)Math.Sin(time * 31) * 2.5f; rot += (float)Math.Sin(time * 23) * 1.2f; }
+            g.TranslateTransform(X + wobX, y);
+            g.RotateTransform(rot);
+            float w = sel ? 520 : 440, h = Step - 6;
+            var fill = !en ? Color.FromArgb(170, 40, 40, 50) : sel ? Color.FromArgb(245, 255, 200, 0) : Color.FromArgb(190, 20, 20, 40);
+            // скошенная плашка
+            g.FillPolygon(Ui.Brush(Color.FromArgb(150, 0, 0, 0)), new PointF[] { new(-w / 2 + 16, -h / 2 + 5), new(w / 2 + 6, -h / 2 + 5), new(w / 2 - 6, h / 2 + 5), new(-w / 2 + 4, h / 2 + 5) });
+            g.FillPolygon(Ui.Brush(fill), new PointF[] { new(-w / 2 + 12, -h / 2), new(w / 2, -h / 2), new(w / 2 - 12, h / 2), new(-w / 2, h / 2) });
+            if (sel) g.FillPolygon(Ui.Brush(Color.FromArgb(230, 30, 30)), new PointF[] { new(-w / 2 + 12, -h / 2), new(-w / 2 + 26, -h / 2), new(-w / 2 + 14, h / 2), new(-w / 2, h / 2) });
             string text = it.Text + (it.Hint != null ? "   " + it.Hint() : "");
-            Ui.Text(g, text, X, y, Size, !en ? Color.Gray : sel ? Color.Black : Color.White, center: true, outline: !sel);
+            Ui.Text(g, text, 0, 0, sel ? Size + 3 : Size, !en ? Color.Gray : sel ? Color.Black : Color.White, center: true, outline: !sel);
+            g.Restore(st);
         }
     }
 }

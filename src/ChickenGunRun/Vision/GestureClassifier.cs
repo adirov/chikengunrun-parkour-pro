@@ -18,8 +18,10 @@ public sealed class GestureClassifier
     public sealed class CalibrationData
     {
         public List<Sample> Samples { get; set; } = new();
-        public double CrMin { get; set; } = 133, CrMax { get; set; } = 173;
-        public double CbMin { get; set; } = 77, CbMax { get; set; } = 127;
+        public double CrMin { get; set; } = 133;
+        public double CrMax { get; set; } = 173;
+        public double CbMin { get; set; } = 77;
+        public double CbMax { get; set; } = 127;
     }
 
     public CalibrationData Data { get; private set; } = new();

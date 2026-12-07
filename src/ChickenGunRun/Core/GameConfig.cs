@@ -20,6 +20,8 @@ public sealed class GameConfig
     public bool Fullscreen { get; set; } = false;
     /// <summary>Показывать кровь (можно выключить для защиты перед преподами).</summary>
     public bool Blood { get; set; } = true;
+    /// <summary>Сглаживание картинки. Выключи на очень слабом ноутбуке, если мало FPS.</summary>
+    public bool Antialias { get; set; } = true;
 
     public static string BaseDir => AppContext.BaseDirectory;
     static string FilePath => Path.Combine(BaseDir, "config.json");
@@ -33,6 +35,11 @@ public sealed class GameConfig
         }
         catch { /* битый конфиг: используем значения по умолчанию */ }
         return new GameConfig();
+    }
+
+    public void Save()
+    {
+        try { File.WriteAllText(FilePath, JsonSerializer.Serialize(this, Json.Options)); } catch { }
     }
 }
 

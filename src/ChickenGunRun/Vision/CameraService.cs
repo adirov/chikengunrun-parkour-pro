@@ -49,7 +49,8 @@ public sealed class CameraService : IDisposable
         _cfg = cfg;
         _classifier = classifier;
         var cascade = Path.Combine(GameConfig.BaseDir, "Assets", "haarcascade_frontalface_default.xml");
-        if (File.Exists(cascade)) _face = new CascadeClassifier(cascade);
+        try { if (File.Exists(cascade)) _face = new CascadeClassifier(cascade); }
+        catch { _face = null; /* нет OpenCV или файла: игрока определяем по рукам */ }
     }
 
     public bool Start()

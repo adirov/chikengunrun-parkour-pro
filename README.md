@@ -95,7 +95,7 @@
 | `level5.mp3` | SEMATARY - Raging Wolf | 5, босс |
 | `level6.mp3` | TWICE - What is Love? | 6 |
 | `level7.mp3` | 5 Seconds of Summer - Teeth | 7 |
-| `level8.mp3` | не выбрана | 8 |
+| `level8.mp3` | Yung Bruh, Lil Tracy - Like Me | 8 |
 | `level9.mp3` | SEMATARY - Creepin Thru Da Woods | 9 |
 | `level10.mp3` | не выбрана | 10, босс |
 | `endless.mp3` | не выбрана | бесконечный режим |

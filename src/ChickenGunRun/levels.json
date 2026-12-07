@@ -17,7 +17,7 @@
     { "Number": 7,  "Title": "Пояс астероидов",    "Track": "5 Seconds of Summer - Teeth",                    "Music": "Music/level7.mp3",  "Bpm": 139, "OffsetMs": 0, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 2 },
     { "Number": 8,  "Title": "Туманность",         "Track": "Yung Bruh, Lil Tracy - Like Me",                 "Music": "Music/level8.mp3",  "Bpm": 140, "OffsetMs": 0, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 2 },
     { "Number": 9,  "Title": "Флот пришельцев",    "Track": "SEMATARY - Creepin Thru Da Woods",               "Music": "Music/level9.mp3",  "Bpm": 150, "OffsetMs": 0, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 2 },
-    { "Number": 10, "Title": "НЛО-матка",          "Track": "",                                               "Music": "Music/level10.mp3", "Bpm": 144, "OffsetMs": 0, "Speed": 1.0,  "Events": 60, "BeatsPerEvent": 2 }
+    { "Number": 10, "Title": "НЛО-матка",          "Track": "ZERO APPETITE - SCRAPING BI",                    "Music": "Music/level10.mp3", "Bpm": 144, "OffsetMs": 0, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 2 }
   ],
   "Endless": { "Number": 0, "Title": "Бесконечность", "Track": "", "Music": "Music/endless.mp3", "Bpm": 130, "OffsetMs": 0, "Speed": 1.0, "Events": 0, "BeatsPerEvent": 2 }
 }

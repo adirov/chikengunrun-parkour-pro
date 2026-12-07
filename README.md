@@ -95,7 +95,7 @@
 | `level7.mp3` | 5 Seconds of Summer - Teeth | 7 |
 | `level8.mp3` | Yung Bruh, Lil Tracy - Like Me | 8 |
 | `level9.mp3` | SEMATARY - Creepin Thru Da Woods | 9 |
-| `level10.mp3` | не выбрана | 10, босс |
+| `level10.mp3` | ZERO APPETITE - SCRAPING BI | 10, босс |
 | `endless.mp3` | не выбрана | бесконечный режим |
 
 **Настройка темпа.** Чтобы препятствия шли в такт, игре нужен темп песни. Зайди в

@@ -9,7 +9,7 @@ level6.mp3    TWICE - What is Love?
 level7.mp3    5 Seconds of Summer - Teeth
 level8.mp3    Yung Bruh, Lil Tracy - Like Me
 level9.mp3    SEMATARY - Creepin Thru Da Woods
-level10.mp3   (песня не выбрана, босс)
+level10.mp3   ZERO APPETITE - SCRAPING BI     (босс)
 endless.mp3   (песня не выбрана, бесконечный режим)
 
 После того как положил файл, зайди в игре: Настройки -> Настройка темпа песен.

@@ -3,8 +3,6 @@
 level1.mp3    ILLIT - You're Under Arrest
 level2.mp3    peppsen - Code Red              (игра сама ускоряет на 15%)
 level3.mp3    HussinBeats - Animal I Have Become (Hardtekk)
-special1.mp3  cowboyclicker - я недоволен (prod. terinme)
-special2.mp3  V1ALG0D - ПЕРКОМАНИЯ (cover. zivert)
 level4.mp3    GFOTY - Tongue
 level5.mp3    SEMATARY - Raging Wolf          (босс)
 level6.mp3    TWICE - What is Love?

@@ -89,8 +89,6 @@
 | `level1.mp3` | ILLIT - You're Under Arrest | 1 |
 | `level2.mp3` | peppsen - Code Red (игра ускоряет на 15%) | 2 |
 | `level3.mp3` | HussinBeats - Animal I Have Become (Hardtekk) | 3 |
-| `special1.mp3` | cowboyclicker - я недоволен (prod. terinme) | SPECIAL |
-| `special2.mp3` | V1ALG0D - ПЕРКОМАНИЯ (cover. zivert) | SPECIAL |
 | `level4.mp3` | GFOTY - Tongue | 4 |
 | `level5.mp3` | SEMATARY - Raging Wolf | 5, босс |
 | `level6.mp3` | TWICE - What is Love? | 6 |
@@ -106,7 +104,7 @@
 
 В `src/ChickenGunRun/levels.json` также настраиваются скорость песни `Speed` (1.15 = на 15% быстрее),
 число препятствий `Events` (0 = на всю песню) и частота `BeatsPerEvent` (меньше = сложнее).
-Пока файла нет, игра играет простой встроенный бит. SPECIAL уровни открываются после 3 уровня.
+Пока файла нет, игра играет простой встроенный бит.
 
 ## Структура проекта
 

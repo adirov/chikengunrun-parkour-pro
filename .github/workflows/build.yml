@@ -12,3 +12,10 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: dotnet build ChickenGunRun.sln -c Release
+      # Готовая игра: папка с exe, которая запускается без Visual Studio и без установки .NET
+      - run: dotnet publish src/ChickenGunRun/ChickenGunRun.csproj -c Release -r win-x64 --self-contained true -o publish/ChickenGunRun
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChickenGunRun-win-x64
+          path: publish
+          retention-days: 30

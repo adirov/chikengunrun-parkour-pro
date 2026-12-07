@@ -1,0 +1,17 @@
+{
+  // Строка подключения к MySQL. Если базы нет, игра сохраняет всё в local_save.json
+  "MySqlConnectionString": "Server=localhost;Port=3306;Database=chickengunrun;Uid=root;Pwd=;",
+  "CameraIndex": 0,
+  "CameraWidth": 320,
+  "CameraHeight": 240,
+  // Сколько кадров камеры в секунду обрабатывать. 10-15 хватает, меньше = легче для ноутбука
+  "VisionFps": 15,
+  // Задержка распознавания в миллисекундах (учитывается при оценке PERFECT/GOOD)
+  "InputLatencyMs": 120,
+  "SirenVolume": 1000,
+  "MusicVolume": 800,
+  // true = сразу играть с клавиатуры (клавиши 1-9), полезно на ПК без камеры
+  "StartInKeyboardMode": false,
+  "Fullscreen": false,
+  "Blood": true
+}

@@ -8,16 +8,16 @@
   //   "BeatsPerEvent" через сколько ударов идёт следующее препятствие (меньше = сложнее)
   // Пока файла нет, игра сама играет простой бит в этом темпе.
   "Levels": [
-    { "Number": 1,  "Title": "Двор",               "Track": "ILLIT - You're Under Arrest",                    "Music": "Music/level1.mp3",  "Bpm": 146, "OffsetMs": 0, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 4 },
-    { "Number": 2,  "Title": "Проспект",           "Track": "peppsen - Code Red (ускорен на 15%)",            "Music": "Music/level2.mp3",  "Bpm": 140, "OffsetMs": 0, "Speed": 1.15, "Events": 0, "BeatsPerEvent": 4 },
-    { "Number": 3,  "Title": "Крыши",              "Track": "HussinBeats - Animal I Have Become (Hardtekk)",  "Music": "Music/level3.mp3",  "Bpm": 170, "OffsetMs": 0, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 4 },
-    { "Number": 4,  "Title": "Ночной город",       "Track": "GFOTY - Tongue",                                 "Music": "Music/level4.mp3",  "Bpm": 140, "OffsetMs": 0, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 3 },
-    { "Number": 5,  "Title": "Фермер на комбайне", "Track": "SEMATARY - Raging Wolf",                         "Music": "Music/level5.mp3",  "Bpm": 150, "OffsetMs": 0, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 3 },
-    { "Number": 6,  "Title": "Орбита",             "Track": "TWICE - What is Love?",                          "Music": "Music/level6.mp3",  "Bpm": 170, "OffsetMs": 0, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 4 },
-    { "Number": 7,  "Title": "Пояс астероидов",    "Track": "5 Seconds of Summer - Teeth",                    "Music": "Music/level7.mp3",  "Bpm": 139, "OffsetMs": 0, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 2 },
-    { "Number": 8,  "Title": "Туманность",         "Track": "Yung Bruh, Lil Tracy - Like Me",                 "Music": "Music/level8.mp3",  "Bpm": 140, "OffsetMs": 0, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 2 },
-    { "Number": 9,  "Title": "Флот пришельцев",    "Track": "SEMATARY - Creepin Thru Da Woods",               "Music": "Music/level9.mp3",  "Bpm": 150, "OffsetMs": 0, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 2 },
-    { "Number": 10, "Title": "НЛО-матка",          "Track": "ZERO APPETITE - SCRAPING BI",                    "Music": "Music/level10.mp3", "Bpm": 144, "OffsetMs": 0, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 2 }
+    { "Number": 1,  "Title": "Двор",               "Track": "ILLIT - You're Under Arrest",                    "Music": "Music/level1.mp3",  "Bpm": 146, "OffsetMs": 265, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 4 },
+    { "Number": 2,  "Title": "Проспект",           "Track": "peppsen - Code Red (ускорен на 15%)",            "Music": "Music/level2.mp3",  "Bpm": 180, "OffsetMs": 60, "Speed": 1.15, "Events": 0, "BeatsPerEvent": 6 },
+    { "Number": 3,  "Title": "Крыши",              "Track": "HussinBeats - Animal I Have Become (Hardtekk)",  "Music": "Music/level3.mp3",  "Bpm": 144, "OffsetMs": 20, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 3 },
+    { "Number": 4,  "Title": "Ночной город",       "Track": "GFOTY - Tongue",                                 "Music": "Music/level4.mp3",  "Bpm": 155, "OffsetMs": 35, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 3 },
+    { "Number": 5,  "Title": "Фермер на комбайне", "Track": "SEMATARY - Raging Wolf",                         "Music": "Music/level5.mp3",  "Bpm": 176, "OffsetMs": 220, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 4 },
+    { "Number": 6,  "Title": "Орбита",             "Track": "TWICE - What is Love?",                          "Music": "Music/level6.mp3",  "Bpm": 170, "OffsetMs": 300, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 3 },
+    { "Number": 7,  "Title": "Пояс астероидов",    "Track": "5 Seconds of Summer - Teeth",                    "Music": "Music/level7.mp3",  "Bpm": 139, "OffsetMs": 90, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 2 },
+    { "Number": 8,  "Title": "Туманность",         "Track": "Yung Bruh, Lil Tracy - Like Me",                 "Music": "Music/level8.mp3",  "Bpm": 145, "OffsetMs": 330, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 2 },
+    { "Number": 9,  "Title": "Флот пришельцев",    "Track": "SEMATARY - Creepin Thru Da Woods",               "Music": "Music/level9.mp3",  "Bpm": 138, "OffsetMs": 20, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 2 },
+    { "Number": 10, "Title": "НЛО-матка",          "Track": "ZERO APPETITE - SCRAPING BI",                    "Music": "Music/level10.mp3", "Bpm": 188, "OffsetMs": 10, "Speed": 1.0,  "Events": 0, "BeatsPerEvent": 2 }
   ],
   "Endless": { "Number": 0, "Title": "Бесконечность", "Track": "", "Music": "Music/endless.mp3", "Bpm": 130, "OffsetMs": 0, "Speed": 1.0, "Events": 0, "BeatsPerEvent": 2 }
 }

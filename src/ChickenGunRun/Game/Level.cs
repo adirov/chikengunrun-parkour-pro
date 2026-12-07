@@ -12,9 +12,18 @@ public sealed class LevelDef
     public int OffsetMs { get; set; }
     public int Events { get; set; } = 40;
     public double BeatsPerEvent { get; set; } = 2;
+    /// <summary>Название песни, показывается в выборе уровня.</summary>
+    public string Track { get; set; } = "";
+    /// <summary>Скорость воспроизведения: 1.15 = песня и уровень на 15% быстрее.</summary>
+    public double Speed { get; set; } = 1.0;
+    /// <summary>Сложность 1..10 для SPECIAL уровней (у обычных равна номеру).</summary>
+    public int Difficulty { get; set; }
+    /// <summary>Для SPECIAL уровней: true = космос.</summary>
+    public bool SpaceTheme { get; set; }
 
     public bool Endless => Number == 0;
-    public bool Space => Number >= 6;
+    public bool Special => Number > 100;
+    public bool Space => Special ? SpaceTheme : Number >= 6;
     public bool Boss => Number == 5 || Number == 10;
     public double Beat => 60.0 / Bpm;
     public string MusicPath => string.IsNullOrEmpty(Music) ? null : Path.Combine(GameConfig.BaseDir, Music.Replace('/', Path.DirectorySeparatorChar));
@@ -24,15 +33,32 @@ public sealed class LevelSet
 {
     public List<LevelDef> Levels { get; set; } = new();
     public LevelDef Endless { get; set; } = new() { Number = 0, Title = "Бесконечность", Bpm = 130 };
+    /// <summary>Бонусные уровни, номера 101, 102...</summary>
+    public List<LevelDef> Specials { get; set; } = new();
+
+    static string FilePath => Path.Combine(GameConfig.BaseDir, "levels.json");
+
+    public void Save()
+    {
+        try { File.WriteAllText(FilePath, JsonSerializer.Serialize(this, Json.Options)); } catch { }
+    }
+
+    /// <summary>Порядок плиток в выборе уровня: 1, 2, 3, SPECIAL, SPECIAL, 4 ... 10.</summary>
+    public List<LevelDef> Ordered()
+    {
+        var list = Levels.OrderBy(l => l.Number).ToList();
+        int at = Math.Min(3, list.Count);
+        list.InsertRange(at, Specials);
+        return list;
+    }
 
     public static LevelSet Load()
     {
         try
         {
-            var path = Path.Combine(GameConfig.BaseDir, "levels.json");
-            if (File.Exists(path))
+            if (File.Exists(FilePath))
             {
-                var s = JsonSerializer.Deserialize<LevelSet>(File.ReadAllText(path), Json.Options);
+                var s = JsonSerializer.Deserialize<LevelSet>(File.ReadAllText(FilePath), Json.Options);
                 if (s != null && s.Levels.Count > 0) return s;
             }
         }
@@ -43,7 +69,7 @@ public sealed class LevelSet
         return d;
     }
 
-    public LevelDef Get(int number) => number == 0 ? Endless : Levels.First(l => l.Number == number);
+    public LevelDef Get(int number) => number == 0 ? Endless : number > 100 ? Specials.First(l => l.Number == number) : Levels.First(l => l.Number == number);
 }
 
 /// <summary>Что за препятствие. В городе и в космосе выглядит по-разному, жест один и тот же.</summary>
@@ -113,11 +139,12 @@ public sealed class ChartGenerator
         _rng = new Random(def.Endless ? Environment.TickCount : 1000 + def.Number * 77);
     }
 
-    public List<ChartEvent> Build()
+    /// <param name="events">сколько препятствий всего</param>
+    public List<ChartEvent> Build(int events)
     {
         var list = new List<ChartEvent>();
         int bossEvents = _def.Boss ? 12 : 0;
-        for (int i = 0; i < _def.Events - bossEvents; i++) list.Add(Next(false, false));
+        for (int i = 0; i < events - bossEvents; i++) list.Add(Next(false, false));
         if (_def.Boss)
         {
             _nextBeat += 8; // пауза перед боссом
@@ -127,7 +154,7 @@ public sealed class ChartGenerator
     }
 
     /// <summary>Сложность 1..10. В бесконечном режиме растёт со временем.</summary>
-    int Difficulty => _def.Endless ? Math.Min(10, 2 + _count / 12) : _def.Number;
+    int Difficulty => _def.Endless ? Math.Min(10, 2 + _count / 12) : _def.Difficulty > 0 ? _def.Difficulty : Math.Clamp(_def.Number, 1, 10);
 
     public ChartEvent Next(bool boss, bool bossFinal)
     {

@@ -218,72 +218,193 @@ public sealed class CreditsScene : MenuBase
 public sealed class LevelSelectScene : MenuBase
 {
     readonly bool _training;
+    readonly List<LevelDef> _levels;
     int _index;
+    const int Cols = 6;
     protected override string Title => _training ? "ТРЕНИРОВКА" : "ВЫБОР УРОВНЯ";
 
     public LevelSelectScene(App app, bool training) : base(app)
     {
         _training = training;
-        _index = Math.Clamp(app.Player.MaxLevel, 1, 10) - 1;
+        _levels = app.Levels.Ordered();
+        int want = Math.Clamp(app.Player.MaxLevel, 1, 10);
+        _index = Math.Max(0, _levels.FindIndex(l => l.Number == want));
     }
 
-    bool Unlocked(int n) => _training || n <= App.Player.MaxLevel;
-    static RectangleF Tile(int i) => new(92 + i % 5 * 156, 130 + i / 5 * 150, 140, 130);
+    /// <summary>SPECIAL уровни открываются после 3 уровня.</summary>
+    bool Unlocked(LevelDef d) => _training || (d.Special ? App.Player.MaxLevel >= 4 : d.Number <= App.Player.MaxLevel);
+    static RectangleF Tile(int i) => new(18 + i % Cols * 117, 118 + i / Cols * 152, 108, 136);
 
     protected override void DrawContent(Graphics g)
     {
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < _levels.Count; i++)
         {
-            var def = App.Levels.Get(i + 1);
+            var def = _levels[i];
             var r = Tile(i);
-            bool sel = i == _index, open = Unlocked(i + 1);
+            bool sel = i == _index, open = Unlocked(def);
             var st = g.Save();
             g.TranslateTransform(r.X + r.Width / 2, r.Y + r.Height / 2 + (float)Math.Sin(Time * 3 + i * 0.8) * 4);
             g.RotateTransform((float)Math.Sin(Time * 2 + i) * (sel ? 4 : 1.5f));
             if (sel) g.ScaleTransform(1.1f, 1.1f);
-            var box = new RectangleF(-70, -65, 140, 130);
-            var fill = !open ? Color.FromArgb(210, 40, 40, 45) : def.Space ? Color.FromArgb(230, 50, 20, 110) : Color.FromArgb(230, 20, 80, 130);
+            var box = new RectangleF(-54, -68, 108, 136);
+            var fill = !open ? Color.FromArgb(210, 40, 40, 45) : def.Special ? Color.FromArgb(235, 150, 20, 90)
+                : def.Space ? Color.FromArgb(230, 50, 20, 110) : Color.FromArgb(230, 20, 80, 130);
             Ui.Panel(g, box, fill, sel ? Color.Gold : Color.FromArgb(120, 255, 255, 255));
-            Ui.Text(g, open ? (i + 1).ToString() : "🔒", 0, -22, 50, open ? Color.White : Color.Gray, center: true);
-            Ui.Text(g, def.Title, 0, 22, 13, open ? Color.Gold : Color.Gray, center: true);
-            Ui.Text(g, def.Boss ? "☠ БОСС" : def.Space ? "космос" : "город", 0, 44, 12, def.Boss ? Color.OrangeRed : Color.Silver, center: true);
+            Ui.Text(g, !open ? "🔒" : def.Special ? "★" : def.Number.ToString(), 0, -26, 46, open ? Color.White : Color.Gray, center: true);
+            Ui.Text(g, def.Title, 0, 16, 12, open ? Color.Gold : Color.Gray, center: true);
+            Ui.Text(g, def.Special ? "SPECIAL" : def.Boss ? "☠ БОСС" : def.Space ? "космос" : "город", 0, 38, 11,
+                def.Boss || def.Special ? Color.OrangeRed : Color.Silver, center: true);
             g.Restore(st);
         }
-        var cur = App.Levels.Get(_index + 1);
-        Ui.Text(g, $"Темп {cur.Bpm:0} уд/мин  •  препятствий: {cur.Events}  •  " +
-                   (File.Exists(cur.MusicPath ?? "") ? "своя песня" : "встроенный бит"), Ui.W / 2f - 60, 450, 15, Color.White, center: true);
+        var cur = _levels[_index];
+        bool hasFile = File.Exists(cur.MusicPath ?? "");
+        float cx = Ui.W / 2f - 120;
+        if (cur.Track != "") Ui.Text(g, "♪ " + cur.Track, cx, 432, 17, Color.White, center: true);
+        Ui.Text(g, $"Темп {cur.Bpm * cur.Speed:0} уд/мин  •  " +
+                   (hasFile ? "песня найдена" : $"нет файла {cur.Music}, играет встроенный бит"), cx, 458, 13, hasFile ? Color.LightGreen : Color.Orange, center: true);
         Footer(g, "←→↑↓: выбор    ENTER: играть    ESC: назад");
     }
 
     void Start()
     {
-        if (!Unlocked(_index + 1)) { App.Audio.Play(Sfx.Miss); return; }
+        if (!Unlocked(_levels[_index])) { App.Audio.Play(Sfx.Miss); return; }
         App.Audio.Play(Sfx.Good);
-        App.SetScene(new GameScene(App, App.Levels.Get(_index + 1), _training));
+        App.SetScene(new GameScene(App, _levels[_index], _training));
     }
 
     public override void KeyDown(Keys key)
     {
-        int old = _index;
+        int old = _index, n = _levels.Count;
         switch (key)
         {
-            case Keys.Left: _index = (_index + 9) % 10; break;
-            case Keys.Right: _index = (_index + 1) % 10; break;
-            case Keys.Up: case Keys.Down: _index = (_index + 5) % 10; break;
+            case Keys.Left: _index = (_index + n - 1) % n; break;
+            case Keys.Right: _index = (_index + 1) % n; break;
+            case Keys.Up: if (_index - Cols >= 0) _index -= Cols; break;
+            case Keys.Down: if (_index + Cols < n) _index += Cols; break;
             case Keys.Enter: case Keys.Space: Start(); return;
             default: base.KeyDown(key); return;
         }
         if (old != _index) App.Audio.Play(Sfx.Click);
     }
 
-    public override void MouseMove(Point p) { for (int i = 0; i < 10; i++) if (Tile(i).Contains(p)) _index = i; }
-    public override void MouseClick(Point p) { for (int i = 0; i < 10; i++) if (Tile(i).Contains(p)) { _index = i; Start(); return; } }
+    public override void MouseMove(Point p) { for (int i = 0; i < _levels.Count; i++) if (Tile(i).Contains(p)) _index = i; }
+    public override void MouseClick(Point p) { for (int i = 0; i < _levels.Count; i++) if (Tile(i).Contains(p)) { _index = i; Start(); return; } }
+}
+
+/// <summary>
+/// Настройка темпа песни. Включаешь трек, стучишь ПРОБЕЛОМ в такт, игра считает BPM и сдвиг
+/// первого удара и записывает их в levels.json. Так любая песня попадает в ритм без поиска BPM в интернете.
+/// </summary>
+public sealed class TempoScene : MenuBase
+{
+    readonly List<LevelDef> _levels;
+    readonly List<double> _taps = new();
+    int _index;
+    bool _loaded;
+    string _message = "";
+    protected override string Title => "НАСТРОЙКА ТЕМПА";
+    protected override float Dim => 0.75f;
+
+    public TempoScene(App app) : base(app)
+    {
+        _levels = app.Levels.Ordered();
+        _levels.Add(app.Levels.Endless);
+    }
+
+    LevelDef Cur => _levels[_index];
+    public override void Enter() => Load();
+    public override void Leave() => App.Audio.StopMusic();
+
+    void Load()
+    {
+        _taps.Clear();
+        _loaded = App.Audio.LoadMusic(Cur.MusicPath);
+        if (_loaded) App.Audio.PlayMusic();
+        _message = "";
+    }
+
+    protected override void DrawContent(Graphics g)
+    {
+        float cx = Ui.W / 2f - 110;
+        var d = Cur;
+        string name = d.Endless ? "Бесконечный режим" : d.Special ? "SPECIAL: " + d.Title : $"Уровень {d.Number}: {d.Title}";
+        Ui.Text(g, "◀  " + name + "  ▶", cx, 104, 22, Color.White, center: true);
+        Ui.Text(g, d.Track == "" ? d.Music : "♪ " + d.Track, cx, 132, 15, Color.Silver, center: true);
+        if (!_loaded)
+        {
+            Ui.Text(g, "Файл не найден: " + d.Music, cx, 230, 24, Color.Orange, center: true);
+            Ui.Text(g, "Положи mp3 с таким именем в папку Music рядом с игрой.", cx, 266, 16, Color.White, center: true);
+        }
+        else
+        {
+            // круг мигает по текущим Bpm и OffsetMs: если мигает в такт песне, всё настроено верно
+            double t = App.Audio.MusicTime - d.OffsetMs / 1000.0;
+            double phase = t / d.Beat % 1; if (phase < 0) phase += 1;
+            float r = 54 + (float)(1 - phase) * 26;
+            g.FillEllipse(Ui.Brush(Color.FromArgb((int)(255 * (1 - phase * 0.8)), 255, 200, 0)), cx - r, 232 - r, r * 2, r * 2);
+            Ui.Text(g, $"{d.Bpm:0.0}", cx, 226, 38, Color.Black, center: true, outline: false);
+            Ui.Text(g, "уд/мин", cx, 254, 13, Color.Black, center: true, outline: false);
+            Ui.Text(g, $"Сдвиг первого удара: {d.OffsetMs} мс      Ударов записано: {_taps.Count}", cx, 336, 16, Color.White, center: true);
+            Ui.Text(g, "Стучи ПРОБЕЛОМ ровно в такт песне, минимум 8 раз. Потом нажми ENTER.", cx, 366, 16, Color.Gold, center: true);
+            Ui.Text(g, "↑↓: темп ±0.5     [ ]: сдвиг ±10 мс     R: начать заново", cx, 392, 14, Color.Silver, center: true);
+        }
+        Ui.Text(g, _message, cx, 430, 18, Color.Lime, center: true);
+        Footer(g, "←→: уровень    ПРОБЕЛ: удар    ENTER: посчитать и сохранить    ESC: назад");
+    }
+
+    /// <summary>Прямая через точки (номер удара, время): наклон = длина удара, сдвиг = первый удар.</summary>
+    void Compute()
+    {
+        int n = _taps.Count;
+        if (n < 8) { _message = "Нужно минимум 8 ударов"; App.Audio.Play(Sfx.Miss); return; }
+        double mx = (n - 1) / 2.0, my = _taps.Average(), num = 0, den = 0;
+        for (int i = 0; i < n; i++) { num += (i - mx) * (_taps[i] - my); den += (i - mx) * (i - mx); }
+        double beat = num / den;
+        if (beat < 0.2 || beat > 1.5) { _message = "Не получилось, попробуй ещё раз ровнее"; _taps.Clear(); return; }
+        double first = my - beat * mx;
+        var d = Cur;
+        d.Bpm = Math.Round(60.0 / beat * 2) / 2;      // до половинки
+        double off = first % d.Beat; if (off < 0) off += d.Beat;
+        d.OffsetMs = (int)(off * 1000);
+        Save("Сохранено: " + d.Bpm.ToString("0.0") + " уд/мин. Круг должен мигать в такт.");
+        _taps.Clear();
+    }
+
+    void Save(string message)
+    {
+        App.Levels.Save();
+        _message = message;
+        App.Audio.Play(Sfx.Perfect);
+    }
+
+    public override void KeyDown(Keys key)
+    {
+        var d = Cur;
+        switch (key)
+        {
+            case Keys.Left: _index = (_index + _levels.Count - 1) % _levels.Count; Load(); break;
+            case Keys.Right: _index = (_index + 1) % _levels.Count; Load(); break;
+            case Keys.Space when _loaded:
+                double t = App.Audio.MusicTime;
+                if (_taps.Count > 0 && t - _taps[^1] > 2.5) _taps.Clear(); // долгая пауза: считаем заново
+                _taps.Add(t);
+                App.Audio.Play(Sfx.Hat);
+                break;
+            case Keys.Enter when _loaded: Compute(); break;
+            case Keys.R: Load(); break;
+            case Keys.Up: d.Bpm += 0.5; Save("Темп " + d.Bpm.ToString("0.0")); break;
+            case Keys.Down: d.Bpm = Math.Max(40, d.Bpm - 0.5); Save("Темп " + d.Bpm.ToString("0.0")); break;
+            case Keys.OemOpenBrackets: d.OffsetMs = Math.Max(0, d.OffsetMs - 10); Save("Сдвиг " + d.OffsetMs + " мс"); break;
+            case Keys.OemCloseBrackets: d.OffsetMs += 10; Save("Сдвиг " + d.OffsetMs + " мс"); break;
+            default: base.KeyDown(key); break;
+        }
+    }
 }
 
 /// <summary>Настройки. Сохраняются в config.json.</summary>
 public sealed class SettingsScene : MenuBase
 {
-    readonly MenuList _menu = new() { X = Ui.W / 2f - 60, Y = 126, Step = 38, Size = 18 };
+    readonly MenuList _menu = new() { X = Ui.W / 2f - 60, Y = 118, Step = 36, Size = 18 };
     protected override string Title => "НАСТРОЙКИ";
 
     public SettingsScene(App app) : base(app)
@@ -300,6 +421,7 @@ public sealed class SettingsScene : MenuBase
             null, () => c.VisionFps + " (после перезапуска)");
         _menu.Add("Задержка камеры", () => c.InputLatencyMs = (c.InputLatencyMs + 40) % 400, null, () => c.InputLatencyMs + " мс");
         _menu.Add("На весь экран при запуске", () => c.Fullscreen = !c.Fullscreen, null, () => OnOff(c.Fullscreen));
+        _menu.Add("НАСТРОЙКА ТЕМПА ПЕСЕН", () => { App.Config.Save(); App.SetScene(new TempoScene(App)); });
         _menu.Add("НАЗАД", Back);
     }
 

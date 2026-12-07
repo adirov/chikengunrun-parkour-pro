@@ -20,7 +20,11 @@ public sealed class AudioManager : IDisposable
     bool _hasMusic, _musicPlaying;
     readonly Stopwatch _fallback = new();
     double _fallbackOffset;
-    double _musicLengthMs, _lastPos, _wrapAdd;
+    double _musicLengthMs, _lastPos, _wrapAdd, _rate = 1;
+
+    /// <summary>Во сколько раз время трека идёт быстрее реального.</summary>
+    public double Rate => _rate;
+    public double MusicLengthSec => _hasMusic ? _musicLengthMs / 1000.0 : 0;
 
     public AudioManager(int sirenVolume, int musicVolume)
     {
@@ -81,15 +85,17 @@ public sealed class AudioManager : IDisposable
     // ---------- Музыка и часы ----------
 
     /// <summary>Загружает трек. Если файла нет, часы идут по таймеру, а бит играет встроенный метроном.</summary>
-    public bool LoadMusic(string file)
+    public bool LoadMusic(string file, double speed = 1.0)
     {
         StopMusic();
+        _rate = Math.Clamp(speed, 0.5, 2.0);
         _hasMusic = file != null && File.Exists(file) && Mci.Open(file, "music");
         if (_hasMusic)
         {
             Mci.Send("set music time format milliseconds");
             double.TryParse(Mci.Send("status music length"), out _musicLengthMs);
             Mci.Send($"setaudio music volume to {_musicVolume}");
+            if (Math.Abs(_rate - 1) > 0.001) Mci.Send($"set music speed {(int)(_rate * 1000)}");
         }
         _fallback.Reset(); _fallbackOffset = 0; _lastPos = 0; _wrapAdd = 0;
         return _hasMusic;
@@ -126,7 +132,7 @@ public sealed class AudioManager : IDisposable
     {
         get
         {
-            if (!_hasMusic) return _fallback.Elapsed.TotalSeconds + _fallbackOffset;
+            if (!_hasMusic) return _fallback.Elapsed.TotalSeconds * _rate + _fallbackOffset;
             if (!double.TryParse(Mci.Send("status music position"), out var pos)) return (_lastPos + _wrapAdd) / 1000.0;
             if (pos + 1000 < _lastPos && _musicLengthMs > 0) _wrapAdd += _musicLengthMs;
             _lastPos = pos;

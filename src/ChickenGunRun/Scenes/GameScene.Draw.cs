@@ -352,7 +352,7 @@ public sealed partial class GameScene
         }
 
         // Счёт, комбо, уровень
-        string title = _training ? "ТРЕНИРОВКА" : _def.Endless ? "БЕСКОНЕЧНЫЙ РЕЖИМ" : $"УРОВЕНЬ {_def.Number}: {_def.Title.ToUpper()}";
+        string title = _training ? "ТРЕНИРОВКА" : _def.Endless ? "БЕСКОНЕЧНЫЙ РЕЖИМ" : _def.Special ? "SPECIAL: " + _def.Title.ToUpper() : $"УРОВЕНЬ {_def.Number}: {_def.Title.ToUpper()}";
         Ui.Text(g, title, Ui.W - 12 - g.MeasureString(title, Ui.Font(13)).Width, 6, 13, Color.Silver);
         string score = _score.ToString("N0");
         Ui.Text(g, score, Ui.W - 12 - g.MeasureString(score, Ui.Font(34)).Width, 22, 34, Color.White);
@@ -385,6 +385,7 @@ public sealed partial class GameScene
             int a = (int)(255 * Math.Clamp(3 - t, 0, 1));
             Ui.Text(g, title, Ui.W / 2f, 220, 44, Color.FromArgb(a, Color.White), center: true);
             Ui.Text(g, _training ? "Смерти нет, просто учи жесты" : "Показывай жест, когда значок доходит до кольца", Ui.W / 2f, 266, 18, Color.FromArgb(a, Color.Gold), center: true);
+            if (_def.Track != "") Ui.Text(g, "♪ " + _def.Track, Ui.W / 2f, 296, 16, Color.FromArgb(a, Color.White), center: true);
         }
     }
 
@@ -445,7 +446,7 @@ public sealed partial class GameScene
             Ui.Text(g, rows[i].Item2, cx + 60, 200 + i * 34, 22, Color.White);
         }
         if (_newRecord && !_training) Ui.Text(g, "★ НОВЫЙ РЕКОРД ★", cx, 384, 24, Color.Gold, center: true);
-        bool hasNext = !_training && !_def.Endless && !died && _def.Number < 10;
+        bool hasNext = !_training && !_def.Endless && !_def.Special && !died && _def.Number < 10;
         string keys = hasNext ? "ENTER: следующий уровень     R: ещё раз     ESC: меню"
             : _def.Endless ? "ENTER: ещё раз     ESC: меню" : "ENTER: меню     R: ещё раз";
         Ui.Text(g, keys, cx, 424, 16, Color.Gold, center: true);

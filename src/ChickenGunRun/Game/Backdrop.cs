@@ -35,7 +35,7 @@ public sealed class Backdrop : IDisposable
 
     public Backdrop(LevelDef def)
     {
-        int n = def.Endless ? 8 : def.Number;
+        int n = def.Endless ? 8 : def.Special ? def.Number - 100 + (def.SpaceTheme ? 1 : 2) : def.Number;
         Space = def.Space || def.Endless;
         var rng = new Random(n * 31 + 5);
         if (Space)

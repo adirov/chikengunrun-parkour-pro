@@ -53,12 +53,20 @@ public sealed partial class GameScene : Scene
     {
         _def = def; _training = training;
         _gen = new ChartGenerator(def);
-        _events = def.Endless ? new List<ChartEvent>() : _gen.Build();
+        // Музыку грузим сразу: по длине песни считаем, сколько препятствий влезает
+        app.Audio.LoadMusic(def.MusicPath, def.Speed);
+        int count = def.Events;
+        if (count <= 0)
+        {
+            double len = app.Audio.MusicLengthSec - def.OffsetMs / 1000.0 - 8 * def.Beat - 4;
+            count = len > 20 ? (int)(len / (def.Beat * def.BeatsPerEvent * 1.12)) : 40;
+        }
+        _events = def.Endless ? new List<ChartEvent>() : _gen.Build(Math.Clamp(count, 16, 400));
         if (def.Endless) for (int i = 0; i < 30; i++) _events.Add(_gen.Next(false, false));
         _bg = new Backdrop(def);
         _skin = Catalog.Skin(app.Player.ChickenSkin);
         _gun = Catalog.Skin(app.Player.BazookaSkin);
-        _speed = 400 + (def.Endless ? 40 : def.Number * 16);
+        _speed = (400 + (def.Endless ? 40 : def.Special ? 100 : def.Number * 16));
         var boss = _events.Where(e => e.BossPhase).ToList();
         if (boss.Count > 0)
         {
@@ -74,14 +82,14 @@ public sealed partial class GameScene : Scene
 
     public override void Enter()
     {
-        App.Audio.LoadMusic(_def.MusicPath);
         App.Audio.PlayMusic();
         if (App.Alert != AlertKind.None) AlertChanged(App.Alert);
     }
 
     public override void Leave()
     {
-        App.Audio.StopMusic();
+        // только пауза: при перезапуске новая сцена уже загрузила свою музыку
+        App.Audio.PauseMusic();
         SaveProgress();
         _bg.Dispose();
     }
@@ -206,7 +214,9 @@ public sealed partial class GameScene : Scene
         double windowStart = e.Time - Math.Min(1.0, (e.Time - prev) * 0.75);
         if (_t < windowStart) return;
 
-        double since = windowStart - _clockDelta; // в реальном времени
+        // Время трека идёт в rate раз быстрее реального (если песня ускорена)
+        double rate = App.Audio.Rate;
+        double since = App.Now - (_t - windowStart) / rate; // в реальном времени
         bool ok = App.Input.ShownAfter(e.G1, since, out double at1);
         double at2 = at1;
         if (ok && e.TwoHands) ok = App.Input.ShownAfter(e.G2, since, out at2);
@@ -214,11 +224,11 @@ public sealed partial class GameScene : Scene
         if (ok)
         {
             double latency = App.Input.KeyboardMode ? 0 : App.Config.InputLatencyMs / 1000.0;
-            double shown = Math.Max(at1, at2) + _clockDelta - latency;
-            var rating = Math.Abs(shown - e.Time) <= PerfectWindow ? Rating.Perfect : Rating.Good;
+            double shown = _t + (Math.Max(at1, at2) - App.Now - latency) * rate;
+            var rating = Math.Abs(shown - e.Time) <= PerfectWindow * rate ? Rating.Perfect : Rating.Good;
             Hit(e, rating);
         }
-        else if (_t > e.Time + LateWindow) Miss(e);
+        else if (_t > e.Time + LateWindow * rate) Miss(e);
     }
 
     void CountStat(ChartEvent e, bool hit, bool perfect)
@@ -406,7 +416,7 @@ public sealed partial class GameScene : Scene
         _newRecord = best == null || _score > best.Score;
         if (completed)
         {
-            if (_def.Number >= p.MaxLevel) p.MaxLevel = _def.Number + 1;
+            if (!_def.Special && _def.Number >= p.MaxLevel) p.MaxLevel = _def.Number + 1;
             if (_misses == 0) App.Unlock("no_miss");
             if (_misses == 0 && _perfects == _hits) App.Unlock("all_perfect");
             if (p.MaxLevel >= 6) App.Unlock("space");
@@ -451,7 +461,7 @@ public sealed partial class GameScene : Scene
             case Phase.Complete:
                 if (key == Keys.Enter)
                 {
-                    bool next = !_training && !_def.Endless && _def.Number < 10 && _deathTime == double.MaxValue;
+                    bool next = !_training && !_def.Endless && !_def.Special && _def.Number < 10 && _deathTime == double.MaxValue;
                     if (next) App.SetScene(new GameScene(App, App.Levels.Get(_def.Number + 1), false));
                     else if (_def.Endless) Restart();
                     else App.SetScene(new MenuScene(App));

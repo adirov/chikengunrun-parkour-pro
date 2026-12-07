@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -19,3 +21,14 @@ jobs:
           name: ChickenGunRun-win-x64
           path: publish
           retention-days: 30
+      # Свежая сборка всегда лежит на странице Releases, скачивается одним архивом
+      - if: github.event_name == 'push'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp docs/KAK-IGRAT.txt "publish/ChickenGunRun/КАК ИГРАТЬ.txt"
+          (cd publish && 7z a -tzip ../ChickenGunRun-win-x64.zip ChickenGunRun > /dev/null)
+          gh release delete latest --yes --cleanup-tag || true
+          sleep 3
+          gh release create latest ChickenGunRun-win-x64.zip --target "$GITHUB_SHA" --title "Chikengunrun Parkour Pro: последняя сборка" --notes "Распакуй архив и запусти ChickenGunRun.exe. Как играть с клавиатуры: файл КАК ИГРАТЬ.txt внутри архива."

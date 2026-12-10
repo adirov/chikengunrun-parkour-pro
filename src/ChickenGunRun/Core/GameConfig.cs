@@ -27,6 +27,10 @@ public sealed class GameConfig
     public bool Blood { get; set; } = true;
     /// <summary>Сглаживание картинки. Выключи на очень слабом ноутбуке, если мало FPS.</summary>
     public bool Antialias { get; set; } = true;
+    /// <summary>Сколько кадров в секунду рисует игра (не камера).</summary>
+    public int TargetFps { get; set; } = 100;
+    /// <summary>Если ноутбук не успевает за TargetFps, игра сама выключает сглаживание фигур.</summary>
+    public bool AutoQuality { get; set; } = true;
 
     public static string BaseDir => AppContext.BaseDirectory;
     static string FilePath => Path.Combine(BaseDir, "config.json");

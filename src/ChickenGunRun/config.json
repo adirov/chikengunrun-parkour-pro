@@ -20,5 +20,9 @@
   "Fullscreen": false,
   "Blood": true,
   // false = без сглаживания, быстрее на очень слабом ноутбуке
-  "Antialias": true
+  "Antialias": true,
+  // Сколько кадров в секунду рисует сама игра (камера считается отдельно, см. VisionFps)
+  "TargetFps": 100,
+  // true = если ноутбук не успевает за TargetFps, игра сама выключает сглаживание фигур
+  "AutoQuality": true
 }

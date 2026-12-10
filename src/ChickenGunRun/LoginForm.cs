@@ -24,7 +24,7 @@ public sealed class LoginForm : Form
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 10);
 
-        Controls.Add(new Label { Text = "🐔 CHIKENGUNRUN", Left = 20, Top = 14, Width = 330, Height = 34, Font = new Font("Segoe UI", 17, FontStyle.Bold), ForeColor = Color.Gold });
+        Controls.Add(new Label { Text = "CHIKENGUNRUN", Left = 20, Top = 14, Width = 330, Height = 34, Font = new Font("Segoe UI", 17, FontStyle.Bold), ForeColor = Color.Gold });
         Controls.Add(new Label { Text = store.Status, Left = 20, Top = 48, Width = 330, Height = 20, Font = new Font("Segoe UI", 8), ForeColor = store.Online ? Color.LightGreen : Color.Orange });
         Controls.Add(new Label { Text = "Имя игрока:", Left = 20, Top = 81, Width = 110 });
         Controls.Add(new Label { Text = "Пароль:", Left = 20, Top = 116, Width = 110 });

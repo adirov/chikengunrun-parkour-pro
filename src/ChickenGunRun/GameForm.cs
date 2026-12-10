@@ -121,7 +121,6 @@ public sealed class GameForm : Form
         }
         else
         {
-            Ui.Text(g, "📷", r.X + w / 2f, r.Y + 50, 40, Color.Gray, center: true);
             Ui.Text(g, "КАМЕРА НЕ НАЙДЕНА", r.X + w / 2f, r.Y + 100, 14, Color.Orange, center: true);
         }
         var border = _app.Alert != AlertKind.None ? Color.Red : input.KeyboardMode ? Color.Orange : Color.Lime;
@@ -147,7 +146,7 @@ public sealed class GameForm : Form
         {
             string text = _app.Alert == AlertKind.NoPlayer ? "ИГРОК НЕ НАЙДЕН" : "ДЕРЖИ РУКИ В КАМЕРЕ";
             Ui.Panel(g, new RectangleF(Ui.W / 2f - 360, Ui.H / 2f - 60, 720, 120), Color.FromArgb(240, 180, 0, 0), Color.Yellow, 6);
-            Ui.Text(g, "⚠ " + text + " ⚠", Ui.W / 2f, Ui.H / 2f, 52, Color.Yellow, center: true);
+            Ui.Text(g, text, Ui.W / 2f, Ui.H / 2f, 52, Color.Yellow, center: true);
         }
     }
 

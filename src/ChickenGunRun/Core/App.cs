@@ -41,7 +41,8 @@ public sealed class App : IDisposable
         foreach (var t in _toasts.Take(3))
         {
             Ui.Panel(g, new RectangleF(Ui.W / 2f - 190, y, 380, 46), Color.FromArgb(230, 30, 30, 50), Color.Gold);
-            Ui.Text(g, "🏆 " + t.title, Ui.W / 2f, y + 14, 16, Color.Gold, center: true);
+            Ui.Star(g, Ui.W / 2f - 168, y + 23, 13, Color.Gold);
+            Ui.Text(g, t.title, Ui.W / 2f, y + 14, 16, Color.Gold, center: true);
             Ui.Text(g, t.text, Ui.W / 2f, y + 33, 12, Color.White, center: true, bold: false);
             y += 52;
         }

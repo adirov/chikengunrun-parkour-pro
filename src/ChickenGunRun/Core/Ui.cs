@@ -75,16 +75,40 @@ public static class Ui
             var col = info?.Color ?? Color.Gray;
             g.FillEllipse(Brush(Color.FromArgb(230, 20, 20, 30)), 1, 1, size - 2, size - 2);
             using (var pen = new Pen(col, Math.Max(3, size / 14f))) g.DrawEllipse(pen, 3, 3, size - 6, size - 6);
-            if (info != null)
+            // Рука рисуется линиями (HandIcons), а не символом из шрифта: так она есть на любом Windows
+            if (info == null) HandIcons.Draw(g, gesture, new RectangleF(size * 0.14f, size * 0.12f, size * 0.72f, size * 0.72f));
+            else
             {
-                var r = new RectangleF(0, -size * 0.08f, size, size);
-                g.DrawString(info.Emoji, Font(size * 0.44f, false, true), Brush(Color.White), r, Center);
+                HandIcons.Draw(g, gesture, new RectangleF(size * 0.2f, size * 0.07f, size * 0.6f, size * 0.6f));
                 var r2 = new RectangleF(0, size * 0.62f, size, size * 0.26f);
                 g.DrawString(info.Name, Font(Math.Max(8, size * 0.13f)), Brush(col), r2, Center);
             }
         }
         Icons[(gesture, size)] = bmp;
         return bmp;
+    }
+
+    /// <summary>Замок (закрытый уровень, не полученное достижение). Рисуется, а не берётся из шрифта.</summary>
+    public static void Lock(Graphics g, float cx, float cy, float size, Color c)
+    {
+        float w = size * 0.7f, h = size * 0.5f;
+        using var pen = new Pen(c, Math.Max(2, size * 0.12f));
+        g.DrawArc(pen, cx - w * 0.3f, cy - size * 0.5f, w * 0.6f, size * 0.6f, 180, 180);
+        using var body = Rounded(new RectangleF(cx - w / 2, cy - size * 0.1f, w, h), size * 0.08f);
+        g.FillPath(Brush(c), body);
+    }
+
+    /// <summary>Пятиконечная звезда (достижение, рекорд).</summary>
+    public static void Star(Graphics g, float cx, float cy, float r, Color c)
+    {
+        var pts = new PointF[10];
+        for (int i = 0; i < 10; i++)
+        {
+            double a = -Math.PI / 2 + i * Math.PI / 5;
+            float rr = i % 2 == 0 ? r : r * 0.42f;
+            pts[i] = new PointF(cx + (float)Math.Cos(a) * rr, cy + (float)Math.Sin(a) * rr);
+        }
+        g.FillPolygon(Brush(c), pts);
     }
 
     public static Bitmap NewLayer(int w, int h) => new(w, h, PixelFormat.Format32bppPArgb);

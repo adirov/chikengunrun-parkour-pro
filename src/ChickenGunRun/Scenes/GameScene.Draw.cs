@@ -288,7 +288,7 @@ public sealed partial class GameScene
         if (App.Now < _eggUntil)
         {
             Ui.Panel(g, new RectangleF(x + 30, y - 120, 64, 50), Color.White, Color.Black);
-            g.DrawString("🖕", Ui.Font(30, false, true), Ui.Brush(Color.Black), x + 40, y - 118);
+            HandIcons.Draw(g, Gesture.Middle, new RectangleF(x + 40, y - 118, 44, 46));
         }
     }
 
@@ -345,8 +345,8 @@ public sealed partial class GameScene
         if (next != null && (_training || _def.Number is >= 1 and <= 3))
         {
             var i1 = Gestures.Info(next.G1);
-            string hint = i1.Emoji + " " + i1.Action.ToUpper();
-            if (next.TwoHands) { var i2 = Gestures.Info(next.G2); hint += "  +  " + i2.Emoji + " " + i2.Action.ToUpper(); }
+            string hint = i1.Name + ": " + i1.Action.ToUpper();
+            if (next.TwoHands) { var i2 = Gestures.Info(next.G2); hint += "  +  " + i2.Name + ": " + i2.Action.ToUpper(); }
             if (next.TwoHands) hint += "  (ДВЕ РУКИ)";
             Ui.Text(g, hint, ChickX + 30, GroundY - 190, 20, i1.Color, center: true);
         }
@@ -368,8 +368,8 @@ public sealed partial class GameScene
         g.FillRectangle(Ui.Brush(Rage ? Color.OrangeRed : Color.Orange), 10, 112, 160 * Math.Clamp(rk, 0, 1), 10);
         Ui.Text(g, Rage ? "ЯРОСТЬ x2" : "ярость", 176, 109, 12, Rage ? Color.OrangeRed : Color.White);
         float sx = 10;
-        if (_shield) { Ui.Text(g, "🥚 ЩИТ", sx, 128, 14, Color.Gold); sx += 80; }
-        if (Pepper) Ui.Text(g, $"🌶 x1.5  {(_pepperUntil - t):0}с", sx, 128, 14, Color.OrangeRed);
+        if (_shield) { Ui.Text(g, "ЩИТ", sx, 128, 14, Color.Gold); sx += 80; }
+        if (Pepper) Ui.Text(g, $"ПЕРЕЦ x1.5  {(_pepperUntil - t):0}с", sx, 128, 14, Color.OrangeRed);
 
         // Прогресс уровня
         if (!_def.Endless && _events.Count > 0)
@@ -415,7 +415,7 @@ public sealed partial class GameScene
                 g.FillRectangle(Ui.Brush(Color.FromArgb(150, 60, 0, 0)), 0, 0, Ui.W, Ui.H);
                 Ui.Text(g, _deathText, cx, 210, 96, Color.FromArgb(230, 30, 30), center: true);
                 Ui.Text(g, $"Счёт: {_score:N0}    Комбо: {_maxCombo}", cx, 290, 22, Color.White, center: true);
-                Ui.Text(g, "Покажи 👊 или нажми ENTER, чтобы начать уровень заново", cx, 340, 22, Color.Gold, center: true);
+                Ui.Text(g, "Покажи КУЛАК или нажми ENTER, чтобы начать уровень заново", cx, 340, 22, Color.Gold, center: true);
                 Ui.Text(g, "ESC: в меню", cx, 372, 16, Color.Silver, center: true);
                 break;
             case Phase.Complete:
@@ -445,7 +445,7 @@ public sealed partial class GameScene
             Ui.Text(g, rows[i].Item1, cx - 230, 200 + i * 34, 20, Color.Silver);
             Ui.Text(g, rows[i].Item2, cx + 60, 200 + i * 34, 22, Color.White);
         }
-        if (_newRecord && !_training) Ui.Text(g, "★ НОВЫЙ РЕКОРД ★", cx, 384, 24, Color.Gold, center: true);
+        if (_newRecord && !_training) Ui.Text(g, "НОВЫЙ РЕКОРД!", cx, 384, 24, Color.Gold, center: true);
         bool hasNext = !_training && !_def.Endless && !_def.Special && !died && _def.Number < 10;
         string keys = hasNext ? "ENTER: следующий уровень     R: ещё раз     ESC: меню"
             : _def.Endless ? "ENTER: ещё раз     ESC: меню" : "ENTER: меню     R: ещё раз";

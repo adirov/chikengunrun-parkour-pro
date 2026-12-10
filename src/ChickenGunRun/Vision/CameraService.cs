@@ -70,7 +70,12 @@ public sealed class CameraService : IDisposable
 
         if (!string.Equals(cfg.VisionMode, "light", StringComparison.OrdinalIgnoreCase) && HandLandmarker.ModelsExist)
         {
-            try { _landmarker = new HandLandmarker(); }
+            try
+            {
+                _landmarker = new HandLandmarker();
+                // Нейросети оставляем половину ядер, остальное нужно самой игре
+                Cv2.SetNumThreads(Math.Max(1, Environment.ProcessorCount / 2));
+            }
             catch { _landmarker = null; /* модели не загрузились: остаёмся в лёгком режиме */ }
         }
         _classifier.Neuro = _landmarker != null;
@@ -89,6 +94,7 @@ public sealed class CameraService : IDisposable
         bool big = _landmarker != null;
         cap.Set(VideoCaptureProperties.FrameWidth, big ? Math.Max(640, _cfg.CameraWidth) : _cfg.CameraWidth);
         cap.Set(VideoCaptureProperties.FrameHeight, big ? Math.Max(480, _cfg.CameraHeight) : _cfg.CameraHeight);
+        cap.Set(VideoCaptureProperties.Fps, 30);
         _running = true;
         _thread = new Thread(() => Loop(cap)) { IsBackground = true, Name = "Camera", Priority = ThreadPriority.BelowNormal };
         _thread.Start();

@@ -10,7 +10,7 @@ public sealed class GameConfig
     public int CameraWidth { get; set; } = 320;
     public int CameraHeight { get; set; } = 240;
     /// <summary>Сколько кадров в секунду обрабатывать (меньше = легче для ноутбука).</summary>
-    public int VisionFps { get; set; } = 15;
+    public int VisionFps { get; set; } = 30;
     /// <summary>
     /// Как искать руки: "auto" = нейросеть (скелет руки), а если ноутбук её не тянет, лёгкий режим;
     /// "neuro" = всегда нейросеть; "light" = всегда лёгкий режим по цвету кожи.

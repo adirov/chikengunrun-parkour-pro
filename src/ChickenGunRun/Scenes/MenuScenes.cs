@@ -64,10 +64,10 @@ public sealed class MenuScene : MenuBase
         var p = app.Player;
         _menu.Add("ИГРАТЬ", () => App.SetScene(new LevelSelectScene(App, false)));
         _menu.Add("БЕСКОНЕЧНЫЙ РЕЖИМ", () => App.SetScene(new GameScene(App, App.Levels.Endless, false)),
-            () => p.MaxLevel >= 11, () => p.MaxLevel >= 11 ? "" : "🔒 пройди 10 уровней");
+            () => p.MaxLevel >= 11, () => p.MaxLevel >= 11 ? "" : "пройди 10 уровней");
         _menu.Add("ТРЕНИРОВКА", () => App.SetScene(new LevelSelectScene(App, true)));
         _menu.Add("КАЛИБРОВКА ЖЕСТОВ", () => App.SetScene(new CalibrationScene(App)),
-            null, () => App.Classifier.IsCalibrated ? "✔" : "");
+            null, () => App.Classifier.IsCalibrated ? "готово" : "");
         _menu.Add("СКИНЫ", () => App.SetScene(new SkinsScene(App)));
         _menu.Add("ТАБЛИЦА ЛИДЕРОВ", () => App.SetScene(new LeaderboardScene(App)));
         _menu.Add("ДОСТИЖЕНИЯ", () => App.SetScene(new AchievementsScene(App)),
@@ -100,7 +100,7 @@ public sealed class MenuScene : MenuBase
 
         var p = App.Player;
         Ui.Panel(g, new RectangleF(Ui.W - 250, 150, 236, 96), Color.FromArgb(200, 15, 15, 35), Color.Gold);
-        Ui.Text(g, "🐔 " + p.Name, Ui.W - 238, 158, 18, Color.White);
+        Ui.Text(g, p.Name, Ui.W - 238, 158, 18, Color.White);
         Ui.Text(g, $"Монеты: {p.Coins}", Ui.W - 238, 186, 15, Color.Gold);
         Ui.Text(g, $"Открыт уровень: {Math.Min(10, p.MaxLevel)}", Ui.W - 238, 206, 15, Color.Silver);
         Ui.Text(g, App.Store.Online ? "● MySQL подключён" : "● MySQL нет: сохранение в файл", Ui.W - 238, 226, 11, App.Store.Online ? Color.LightGreen : Color.Orange, bold: false);
@@ -250,9 +250,11 @@ public sealed class LevelSelectScene : MenuBase
             var fill = !open ? Color.FromArgb(210, 40, 40, 45) : def.Special ? Color.FromArgb(235, 150, 20, 90)
                 : def.Space ? Color.FromArgb(230, 50, 20, 110) : Color.FromArgb(230, 20, 80, 130);
             Ui.Panel(g, box, fill, sel ? Color.Gold : Color.FromArgb(120, 255, 255, 255));
-            Ui.Text(g, !open ? "🔒" : def.Special ? "★" : def.Number.ToString(), 0, -26, 46, open ? Color.White : Color.Gray, center: true);
+            if (!open) Ui.Lock(g, 0, -24, 44, Color.Gray);
+            else if (def.Special) Ui.Star(g, 0, -26, 26, Color.White);
+            else Ui.Text(g, def.Number.ToString(), 0, -26, 46, Color.White, center: true);
             Ui.Text(g, def.Title, 0, 16, 12, open ? Color.Gold : Color.Gray, center: true);
-            Ui.Text(g, def.Special ? "SPECIAL" : def.Boss ? "☠ БОСС" : def.Space ? "космос" : "город", 0, 38, 11,
+            Ui.Text(g, def.Special ? "SPECIAL" : def.Boss ? "БОСС" : def.Space ? "космос" : "город", 0, 38, 11,
                 def.Boss || def.Special ? Color.OrangeRed : Color.Silver, center: true);
             g.Restore(st);
         }
@@ -328,7 +330,7 @@ public sealed class TempoScene : MenuBase
         float cx = Ui.W / 2f - 110;
         var d = Cur;
         string name = d.Endless ? "Бесконечный режим" : d.Special ? "SPECIAL: " + d.Title : $"Уровень {d.Number}: {d.Title}";
-        Ui.Text(g, "◀  " + name + "  ▶", cx, 104, 22, Color.White, center: true);
+        Ui.Text(g, "◄  " + name + "  ►", cx, 104, 22, Color.White, center: true);
         Ui.Text(g, d.Track == "" ? d.Music : "♪ " + d.Track, cx, 132, 15, Color.Silver, center: true);
         if (!_loaded)
         {

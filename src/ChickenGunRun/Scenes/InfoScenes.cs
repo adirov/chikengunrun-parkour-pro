@@ -95,7 +95,7 @@ public sealed class CalibrationScene : MenuBase
             var info = Gestures.Info(gesture);
             if (gesture == Gesture.None)
             {
-                Ui.Text(g, "🖐", cx, 200, 110, Color.White, center: true);
+                g.DrawImage(Ui.GestureIcon(Gesture.None, 170), cx - 85, 100);
                 Ui.Text(g, "ОТКРЫТАЯ ЛАДОНЬ: положение отдыха между жестами", cx, 290, 20, Color.White, center: true);
             }
             else
@@ -160,7 +160,7 @@ public sealed class SkinsScene : MenuBase
             Ui.Panel(g, new RectangleF(x, y, 420, 34), sel ? Color.FromArgb(240, 255, 200, 0) : Color.FromArgb(190, 20, 20, 40), null, 6);
             g.FillEllipse(Ui.Brush(s.Main), x + 8, y + 7, 20, 20);
             Ui.Text(g, (s.IsChicken ? "Цыплёнок: " : "Базука: ") + s.Title, x + 38, y + 6, 17, sel ? Color.Black : Color.White, outline: !sel);
-            string state = active ? "✔ НАДЕТО" : owned ? "КУПЛЕНО" : s.Price + " монет";
+            string state = active ? "НАДЕТО" : owned ? "КУПЛЕНО" : s.Price + " монет";
             Ui.Text(g, state, x + 300, y + 7, 15, active ? Color.Green : owned ? (sel ? Color.Black : Color.Silver) : (sel ? Color.DarkRed : Color.Gold), outline: !sel);
         }
         // Предпросмотр
@@ -213,7 +213,7 @@ public sealed class LeaderboardScene : MenuBase
     {
         float cx = Ui.W / 2f - 100;
         string tab = _level == -1 ? "ОБЩИЙ ЗАЧЁТ" : _level == 0 ? "БЕСКОНЕЧНЫЙ РЕЖИМ" : "УРОВЕНЬ " + _level;
-        Ui.Text(g, "◀  " + tab + "  ▶", cx, 104, 22, Color.White, center: true);
+        Ui.Text(g, "◄  " + tab + "  ►", cx, 104, 22, Color.White, center: true);
         Ui.Panel(g, new RectangleF(cx - 300, 126, 600, 350), Color.FromArgb(205, 15, 15, 35), Color.Gold);
         if (_rows.Count == 0) Ui.Text(g, "Пока никто не играл. Будь первым!", cx, 290, 20, Color.Silver, center: true);
         for (int i = 0; i < _rows.Count; i++)
@@ -254,7 +254,7 @@ public sealed class AchievementsScene : MenuBase
             bool got = have.Contains(a.Code);
             float x = 24 + i % 2 * 348, y = 100 + i / 2 * 48 + (got ? (float)Math.Sin(Time * 3 + i) * 2 : 0);
             Ui.Panel(g, new RectangleF(x, y, 338, 42), got ? Color.FromArgb(215, 70, 55, 0) : Color.FromArgb(190, 25, 25, 35), got ? Color.Gold : null, 6);
-            Ui.Text(g, got ? "🏆" : "🔒", x + 8, y + 8, 20, got ? Color.Gold : Color.Gray);
+            if (got) Ui.Star(g, x + 22, y + 21, 14, Color.Gold); else Ui.Lock(g, x + 22, y + 22, 22, Color.Gray);
             Ui.Text(g, a.Title, x + 44, y + 3, 16, got ? Color.Gold : Color.Silver);
             Ui.Text(g, a.Description, x + 44, y + 23, 12, Color.White, bold: false);
         }
@@ -284,7 +284,7 @@ public sealed class StatsScene : MenuBase
             ("Убито пришельцев", p.AliensKilled.ToString()),
             ("Разбито астероидов", p.AsteroidsSmashed.ToString()),
             ("Побеждено боссов", p.BossesKilled.ToString()),
-            ("Любимый жест", p.Stat(fav.Gesture).Hits > 0 ? fav.Emoji + " " + fav.Name : "нет"),
+            ("Любимый жест", p.Stat(fav.Gesture).Hits > 0 ? fav.Name : "нет"),
         };
         for (int i = 0; i < rows.Length; i++)
         {

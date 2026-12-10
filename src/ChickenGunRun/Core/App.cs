@@ -18,6 +18,8 @@ public sealed class App : IDisposable
     public LevelSet Levels;
     public Scene Scene { get; private set; }
     public AlertKind Alert;
+    /// <summary>Автопрохождение (F5): цыплёнок сам проходит уровень. Рекорды и достижения не засчитываются.</summary>
+    public bool Autoplay;
     /// <summary>Реальное время с запуска, секунды.</summary>
     public double Now;
     public readonly Random Rng = new();
@@ -51,7 +53,7 @@ public sealed class App : IDisposable
     /// <summary>Выдаёт достижение, если его ещё нет.</summary>
     public void Unlock(string code)
     {
-        if (Player == null || !Player.Achievements.Add(code)) return;
+        if (Autoplay || Player == null || !Player.Achievements.Add(code)) return;
         var def = Catalog.Achievements.FirstOrDefault(a => a.Code == code);
         if (def != null) Toast(def.Title, def.Description);
         Audio.Play(Sfx.PowerUp);

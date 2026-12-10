@@ -44,9 +44,25 @@ public sealed class LoginForm : Form
         {
             var p = _store.Login(name, _pass.Text, out string error);
             if (p == null) { _error.Text = error; return; }
+            if (TestAccount.Matches(name, _pass.Text) && p.MaxLevel < TestAccount.AllLevels)
+            {
+                // тестовый аккаунт: все уровни открыты (работает и с MySQL, и с файлом)
+                p.MaxLevel = TestAccount.AllLevels;
+                _store.Save(p);
+            }
             Player = p;
             DialogResult = DialogResult.OK;
         }
         catch (Exception ex) { _error.Text = "Ошибка базы: " + ex.Message; }
     }
+}
+
+/// <summary>Аккаунт для проверки и показа: логин user, пароль 123. Все уровни открыты.</summary>
+public static class TestAccount
+{
+    public const string Name = "user", Password = "123";
+    /// <summary>MaxLevel 11 = пройдены все 10 уровней: открыты уровни 1-10, спецуровни и бесконечный режим.</summary>
+    public const int AllLevels = 11;
+    public static bool Matches(string name, string password) =>
+        name.Equals(Name, StringComparison.OrdinalIgnoreCase) && password == Password;
 }

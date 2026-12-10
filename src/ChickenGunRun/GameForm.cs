@@ -59,8 +59,10 @@ public sealed class GameForm : Form
     void UpdateAlert(double dt)
     {
         var input = _app.Input;
-        _noPlayer = input.PlayerVisible ? 0 : _noPlayer + dt;
-        _noHands = input.HandsVisible || !_app.Scene.RequiresHands ? 0 : _noHands + dt;
+        // в автопрохождении игрок может отойти от камеры; F3/F4 при этом всё равно работают
+        bool auto = _app.Autoplay;
+        _noPlayer = input.PlayerVisible || auto && !input.SimulateNoPlayer ? 0 : _noPlayer + dt;
+        _noHands = input.HandsVisible || !_app.Scene.RequiresHands || auto && !input.SimulateNoHands ? 0 : _noHands + dt;
         var alert = _noPlayer > 0.8 ? AlertKind.NoPlayer : _noHands > 2.0 ? AlertKind.NoHands : AlertKind.None;
         if (alert != _app.Alert)
         {
@@ -84,6 +86,8 @@ public sealed class GameForm : Form
             _app.DrawToasts(g);
             DrawAlert(g);
             Ui.Text(g, $"{_fps:0} FPS", 6, Ui.H - 16, 10, Color.FromArgb(160, 255, 255, 255), outline: false, bold: false);
+            if (_app.Autoplay)
+                Ui.Text(g, "АВТОПРОХОЖДЕНИЕ ВКЛ (F5)  рекорды не засчитываются", 60, Ui.H - 18, 12, Color.Lime, outline: true);
         }
         var dst = e.Graphics;
         dst.InterpolationMode = InterpolationMode.NearestNeighbor;
@@ -162,6 +166,7 @@ public sealed class GameForm : Form
                 break;
             case Keys.F3: input.SimulateNoPlayer = !input.SimulateNoPlayer; break;
             case Keys.F4: input.SimulateNoHands = !input.SimulateNoHands; break;
+            case Keys.F5: _app.Autoplay = !_app.Autoplay; break;
             case Keys.F11: ToggleFullscreen(); break;
             default:
                 input.KeyDown(e.KeyCode, _app.Now);

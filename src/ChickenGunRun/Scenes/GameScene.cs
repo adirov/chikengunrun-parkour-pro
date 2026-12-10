@@ -43,6 +43,7 @@ public sealed partial class GameScene : Scene
     int _cursor;                 // индекс первого неразрешённого события
     int _score, _combo, _maxCombo, _streak, _hits, _perfects, _misses, _total, _coinsEarned;
     bool _shield, _egg, _newRecord;
+    bool _autoUsed;              // за уровень хоть раз включали автопрохождение: рекорд не пишем
     double _rageUntil = -1, _pepperUntil = -1;
     int _bossHp, _bossMaxHp;
     double _bossStart = double.MaxValue, _bossDeadAt = double.MaxValue, _bossHurtAt = -9;
@@ -148,6 +149,7 @@ public sealed partial class GameScene : Scene
     void UpdatePlaying(double dt)
     {
         _playTime += dt;
+        if (App.Autoplay) _autoUsed = true;
         _t = App.Audio.MusicTime - _def.OffsetMs / 1000.0;
         _clockDelta = _t - App.Now;
 
@@ -214,6 +216,13 @@ public sealed partial class GameScene : Scene
         double windowStart = e.Time - Math.Min(1.0, (e.Time - prev) * 0.75);
         if (_t < windowStart) return;
 
+        // Автопрохождение: нужный жест "показывается" сам ровно в такт
+        if (App.Autoplay)
+        {
+            if (_t >= e.Time) Hit(e, Rating.Perfect);
+            return;
+        }
+
         // Время трека идёт в rate раз быстрее реального (если песня ускорена)
         double rate = App.Audio.Rate;
         double since = App.Now - (_t - windowStart) / rate; // в реальном времени
@@ -233,7 +242,7 @@ public sealed partial class GameScene : Scene
 
     void CountStat(ChartEvent e, bool hit, bool perfect)
     {
-        if (_training) return;
+        if (_training || _autoUsed) return;
         foreach (var gst in new[] { e.G1, e.G2 })
         {
             if (gst == Core.Gesture.None) continue;
@@ -278,7 +287,7 @@ public sealed partial class GameScene : Scene
             case EventKind.Smash:
                 Act(ActionType.Smash, Math.Max(e.Time + 0.15, _t + 0.3));
                 _booms.Add(new Boom { Time = Math.Max(_t, e.Time - 0.06), X = ChickX + 70, Y = GroundY - 40, Size = 50, Blood = BloodColor });
-                if (Space && !_training) App.Player.AsteroidsSmashed++;
+                if (Space && !_training && !_autoUsed) App.Player.AsteroidsSmashed++;
                 break;
             case EventKind.ShootFront: Shoot(e, 0, false); break;
             case EventKind.ShootUp: Shoot(e, 0, true); break;
@@ -303,7 +312,7 @@ public sealed partial class GameScene : Scene
                 for (int i = 0; i < 8; i++)
                     _booms.Add(new Boom { Time = _t + 0.4 + i * 0.15, X = bp.X + App.Rng.Next(-120, 120), Y = bp.Y + App.Rng.Next(-80, 80), Size = 110, Blood = BloodColor, Gore = true });
                 App.Audio.Play(Sfx.Boss);
-                if (!_training) { App.Player.BossesKilled++; App.Unlock(_def.Number == 5 ? "boss_farmer" : "boss_ufo"); }
+                if (!_training && !_autoUsed) { App.Player.BossesKilled++; App.Unlock(_def.Number == 5 ? "boss_farmer" : "boss_ufo"); }
             }
         }
     }
@@ -324,7 +333,7 @@ public sealed partial class GameScene : Scene
         _booms.Add(new Boom { Time = _t + 0.12, X = target.X, Y = target.Y, Size = e.Kind == EventKind.Mega ? 90 : 64, Blood = BloodColor, Gore = true });
         App.Audio.Play(Sfx.Shot);
         _slowUntil = App.Now + 0.45;
-        if (_training) return;
+        if (_training || _autoUsed) return;
         var p = App.Player;
         if (Space) { p.AliensKilled++; if (p.AliensKilled >= 50) App.Unlock("aliens_50"); }
         else if (up) { p.EaglesKilled++; if (p.EaglesKilled >= 100) App.Unlock("eagles_100"); }
@@ -409,6 +418,13 @@ public sealed partial class GameScene : Scene
         SetPhase(Phase.Complete);
         if (_training) return;
         var p = App.Player;
+        if (_autoUsed)
+        {
+            // автопрохождение открывает следующий уровень, но без монет, рекордов и достижений
+            if (completed && !_def.Special && _def.Number >= p.MaxLevel) p.MaxLevel = _def.Number + 1;
+            SaveProgress();
+            return;
+        }
         _coinsEarned = _score / 150;
         p.Coins += _coinsEarned;
         p.TotalScore += _score;

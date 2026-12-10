@@ -127,7 +127,7 @@ public sealed class GameForm : Form
         var border = _app.Alert != AlertKind.None ? Color.Red : input.KeyboardMode ? Color.Orange : Color.Lime;
         using (var pen = new Pen(border, 3)) g.DrawRectangle(pen, r);
 
-        string mode = input.KeyboardMode ? "КЛАВИАТУРА (1-9)  F2: камера" : $"КАМЕРА {input.Vision.Fps:0} к/с  F2: клавиши";
+        string mode = input.KeyboardMode ? "КЛАВИАТУРА (1-9)  F2: камера" : $"КАМЕРА {(input.Vision.Neuro ? "ИИ" : "ЛАЙТ")} {input.Vision.Fps:0} к/с  F2: клавиши";
         g.FillRectangle(Ui.Brush(Color.FromArgb(180, 0, 0, 0)), r.X, r.Bottom - 18, w, 18);
         Ui.Text(g, mode, r.X + 5, r.Bottom - 16, 11, border, outline: false);
 

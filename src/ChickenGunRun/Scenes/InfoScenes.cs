@@ -7,8 +7,9 @@ using ChickenGunRun.Vision;
 namespace ChickenGunRun.Scenes;
 
 /// <summary>
-/// Калибровка: сначала проба цвета кожи, потом игрок показывает каждый жест,
-/// а игра запоминает его форму. После этого распознавание подстроено под руку и свет.
+/// Калибровка: игрок показывает каждый жест, а игра запоминает, как именно он складывает пальцы.
+/// В режиме нейросети это необязательное уточнение. В лёгком режиме сначала берётся проба
+/// цвета кожи, и калибровка сильно влияет на точность.
 /// </summary>
 public sealed class CalibrationScene : MenuBase
 {
@@ -21,12 +22,16 @@ public sealed class CalibrationScene : MenuBase
     protected override string Title => "КАЛИБРОВКА ЖЕСТОВ";
     protected override float Dim => 0.7f;
 
+    bool Neuro => App.Camera?.Neuro == true;
+
     public CalibrationScene(App app) : base(app)
     {
-        _steps.AddRange(Gestures.All.Select(g => g.Gesture));
+        // В режиме нейросети сердце 🫶 определяется по двум рукам без образцов, а проба кожи не нужна
+        _steps.AddRange(Gestures.All.Select(g => g.Gesture).Where(g => !(Neuro && g == Gesture.Heart)));
+        if (Neuro) _step = 0;
     }
 
-    public override void Enter() { if (App.Camera != null) App.Camera.SampleSkinPreview = true; }
+    public override void Enter() { if (App.Camera != null && !Neuro) App.Camera.SampleSkinPreview = true; }
     public override void Leave() { if (App.Camera != null) App.Camera.SampleSkinPreview = false; }
 
     public override void Update(double dt)
@@ -37,8 +42,8 @@ public sealed class CalibrationScene : MenuBase
         if (!ReferenceEquals(snap, _lastSnap) && snap.Hands > 0)
         {
             _lastSnap = snap;
-            var f = _steps[_step] == Gesture.Heart && snap.Combined != null ? snap.Combined : snap.Features[0];
-            _samples.Add(f.ToVector());
+            var v = _steps[_step] == Gesture.Heart && snap.CombinedVector != null ? snap.CombinedVector : snap.Vectors[0];
+            _samples.Add(v);
         }
         if (Time >= _recordUntil)
         {
@@ -77,7 +82,7 @@ public sealed class CalibrationScene : MenuBase
             Footer(g, "ESC: в меню");
             return;
         }
-        Ui.Text(g, $"Шаг {_step + 2} из {_steps.Count + 1}", cx, 110, 16, Color.Silver, center: true);
+        Ui.Text(g, Neuro ? $"Шаг {_step + 1} из {_steps.Count}" : $"Шаг {_step + 2} из {_steps.Count + 1}", cx, 110, 16, Color.Silver, center: true);
         if (_step < 0)
         {
             Ui.Text(g, "ЦВЕТ КОЖИ", cx, 180, 40, Color.White, center: true);
@@ -105,7 +110,11 @@ public sealed class CalibrationScene : MenuBase
                 g.FillRectangle(Ui.Brush(Color.Red), cx - 200, 360, 400 * k, 22);
                 Ui.Text(g, $"● ЗАПИСЬ: держи жест и слегка двигай рукой  ({_samples.Count})", cx, 400, 17, Color.Red, center: true);
             }
-            else Ui.Text(g, "Покажи жест в камеру и нажми ПРОБЕЛ. Запись идёт 2 секунды.", cx, 370, 17, Color.White, center: true);
+            else
+            {
+                Ui.Text(g, "Покажи жест в камеру и нажми ПРОБЕЛ. Запись идёт 2 секунды.", cx, 370, 17, Color.White, center: true);
+                if (Neuro) Ui.Text(g, "Жесты работают и без калибровки. Она нужна, только если какой-то жест не узнаётся.", cx, 396, 13, Color.Silver, center: true, bold: false);
+            }
         }
         Footer(g, "ПРОБЕЛ: записать    S: пропустить жест    DELETE: сбросить калибровку    ESC: назад");
     }
@@ -116,7 +125,7 @@ public sealed class CalibrationScene : MenuBase
         if (!App.Input.CameraAvailable || _done || _recording) return;
         if (key == Keys.Delete)
         {
-            App.Classifier.Data.Samples.Clear();
+            App.Classifier.ClearSamples();
             App.Classifier.Save();
             App.Audio.Play(Sfx.Miss);
         }

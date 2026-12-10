@@ -11,6 +11,11 @@ public sealed class GameConfig
     public int CameraHeight { get; set; } = 240;
     /// <summary>Сколько кадров в секунду обрабатывать (меньше = легче для ноутбука).</summary>
     public int VisionFps { get; set; } = 15;
+    /// <summary>
+    /// Как искать руки: "auto" = нейросеть (скелет руки), а если ноутбук её не тянет, лёгкий режим;
+    /// "neuro" = всегда нейросеть; "light" = всегда лёгкий режим по цвету кожи.
+    /// </summary>
+    public string VisionMode { get; set; } = "auto";
     /// <summary>Задержка камеры в мс, вычитается при оценке попадания в такт.</summary>
     public int InputLatencyMs { get; set; } = 120;
     /// <summary>Громкость сирены 0..1000.</summary>

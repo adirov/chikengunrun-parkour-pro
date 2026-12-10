@@ -17,7 +17,12 @@ public sealed class GestureClassifier
 
     public sealed class CalibrationData
     {
+        /// <summary>Образцы для лёгкого режима (форма контура руки).</summary>
         public List<Sample> Samples { get; set; } = new();
+        /// <summary>Образцы для режима нейросети (поза скелета руки).</summary>
+        public List<Sample> LmSamples { get; set; } = new();
+        /// <summary>Цвет кожи задан вручную в калибровке (иначе он берётся с лица автоматически).</summary>
+        public bool SkinSampled { get; set; }
         public double CrMin { get; set; } = 133;
         public double CrMax { get; set; } = 173;
         public double CbMin { get; set; } = 77;
@@ -25,7 +30,10 @@ public sealed class GestureClassifier
     }
 
     public CalibrationData Data { get; private set; } = new();
-    public bool IsCalibrated => Data.Samples.Select(s => s.Gesture).Distinct().Count() >= 5;
+    /// <summary>true: руки ищет нейросеть (скелет), false: лёгкий режим по цвету кожи. Ставит CameraService.</summary>
+    public volatile bool Neuro;
+    List<Sample> Active => Neuro ? Data.LmSamples : Data.Samples;
+    public bool IsCalibrated => Active.Select(s => s.Gesture).Distinct().Count() >= 5;
 
     static string FilePath => Path.Combine(GameConfig.BaseDir, "calibration.json");
 
@@ -43,24 +51,50 @@ public sealed class GestureClassifier
 
     public void ReplaceSamples(Gesture g, IEnumerable<float[]> vectors)
     {
-        Data.Samples.RemoveAll(s => s.Gesture == g);
-        Data.Samples.AddRange(vectors.Select(v => new Sample { Gesture = g, Vector = v }));
+        // новый список вместо правки старого: поток камеры может читать его прямо сейчас
+        var list = Active.Where(s => s.Gesture != g).ToList();
+        list.AddRange(vectors.Select(v => new Sample { Gesture = g, Vector = v }));
+        if (Neuro) Data.LmSamples = list; else Data.Samples = list;
+    }
+
+    public void ClearSamples()
+    {
+        if (Neuro) Data.LmSamples = new(); else Data.Samples = new();
     }
 
     public Gesture Classify(HandFeatures f, out float confidence)
     {
-        if (IsCalibrated) return Knn(f.ToVector(), out confidence);
+        var samples = Data.Samples;
+        if (samples.Select(s => s.Gesture).Distinct().Count() >= 5)
+            return Knn(samples, f.ToVector(), HandFeatures.Weights, 1.6f, out confidence);
         confidence = 0.6f;
         return Rules(f);
     }
 
-    Gesture Knn(float[] v, out float confidence)
+    /// <summary>
+    /// Жест по скелету руки. Основа: правила по пальцам, они работают без калибровки.
+    /// Калибровка только уточняет: если поза очень похожа на записанный образец игрока,
+    /// верим образцу (так игра привыкает к тому, как именно он складывает пальцы).
+    /// </summary>
+    public Gesture Classify(LandmarkGestures.Pose p)
+    {
+        var rule = LandmarkGestures.Classify(p);
+        var samples = Data.LmSamples;
+        if (samples.Select(s => s.Gesture).Distinct().Count() < 5) return rule;
+        var knn = Knn(samples, p.Vector, LandmarkGestures.Weights, 0.55f, out float conf);
+        if (knn == rule || knn == Gesture.Heart) return rule;
+        if (rule == Gesture.None) return conf >= 0.7f ? knn : Gesture.None;
+        // правило и образцы спорят: образцам верим только при полной уверенности
+        return conf >= 0.9f ? knn : rule;
+    }
+
+    static Gesture Knn(List<Sample> samples, float[] v, float[] weights, float maxDistance, out float confidence)
     {
         const int k = 5;
-        var nearest = Data.Samples
-            .Select(s => (s.Gesture, d: Distance(v, s.Vector)))
+        var nearest = samples
+            .Select(s => (s.Gesture, d: Distance(v, s.Vector, weights)))
             .OrderBy(x => x.d).Take(k).ToList();
-        if (nearest.Count == 0 || nearest[0].d > 1.6f) { confidence = 0; return Gesture.None; }
+        if (nearest.Count == 0 || nearest[0].d > maxDistance) { confidence = 0; return Gesture.None; }
         var vote = nearest.GroupBy(x => x.Gesture)
             .Select(g => (g.Key, score: g.Sum(x => 1f / (0.05f + x.d))))
             .OrderByDescending(x => x.score).First();
@@ -69,12 +103,13 @@ public sealed class GestureClassifier
         return confidence < 0.45f ? Gesture.None : vote.Key;
     }
 
-    static float Distance(float[] a, float[] b)
+    static float Distance(float[] a, float[] b, float[] weights)
     {
+        if (a.Length != b.Length) return float.MaxValue; // образец от другого режима
         float s = 0;
-        for (int i = 0; i < Math.Min(a.Length, b.Length); i++)
+        for (int i = 0; i < a.Length; i++)
         {
-            float d = (a[i] - b[i]) * HandFeatures.Weights[i];
+            float d = (a[i] - b[i]) * weights[i];
             s += d * d;
         }
         return MathF.Sqrt(s);
